@@ -9,6 +9,7 @@
   "scripts": {
     "quickstart": "tsx src/quickstart.ts",
     "narrate": "tsx src/narrate.ts",
+    "tools-reference": "tsx src/tools-reference.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sonavid/mcp",
+  "title": "SonaVid",
+  "description": "Narrate videos: AI script from the footage, voiceover, music and render to MP4.",
+  "version": "1.0.0",
+  "websiteUrl": "https://sonavid.com/docs/mcp",
+  "icons": [{ "src": "https://sonavid.com/logo-mark.svg", "mimeType": "image/svg+xml", "sizes": ["any"] }],
+  "repository": {
+    "url": "https://github.com/acieslik/sonavid-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sonavid.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Your SonaVid API key as a bearer token",
+          "value": "Bearer {api_key}",
+          "isRequired": true,
+          "variables": {
+            "api_key": {
+              "description": "SonaVid API key (sv_live_…) from sonavid.com/app/profile — Pro or Studio plan",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    name: Registry metadata and JSON
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate server.json against its schema
+        run: |
+          curl -fsSL "$(jq -r '."$schema"' server.json)" -o /tmp/server.schema.json
+          npx -y -p ajv-cli@5 -p ajv-formats@3 ajv validate --spec=draft7 --strict=false -c ajv-formats \
+            -s /tmp/server.schema.json -d server.json
+      - name: Every JSON file parses
+        run: find . -name '*.json' -not -path '*/node_modules/*' -print0 | xargs -0 -n1 jq empty
+
+  typescript:
+    name: TypeScript example
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/typescript
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: examples/typescript/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+
+  python:
+    name: Python example
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - run: python -m py_compile examples/python/*.py
+
+  shell-and-workflows:
+    name: Shell and workflow lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck examples/curl/mcp.sh
+      - name: actionlint
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/main/scripts/download-actionlint.bash)
+          ./actionlint -color .github/workflows/*.yml examples/github-actions/*.yml
+
+  secrets:
+    name: No secrets committed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: No SonaVid keys anywhere in history
+        run: |
+          if git log -p --all | grep -nE 'sv_live_[A-Za-z0-9]{20,}'; then
+            echo "::error::A SonaVid API key is in the git history. Revoke it and rewrite history."
+            exit 1
+          fi
+
+  links:
+    name: Links in Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --exclude 'registry\.modelcontextprotocol\.io' --exclude 'claude\.ai' '**/*.md'
+          fail: true
