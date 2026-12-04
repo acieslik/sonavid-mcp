@@ -1,0 +1,9 @@
+[project]
+name = "sonavid-mcp-python-examples"
+version = "1.0.0"
+description = "SonaVid MCP server — Python examples using the official MCP SDK"
+requires-python = ">=3.10"
+dependencies = ["mcp>=2.3"]
+
+[tool.uv]
+package = false
