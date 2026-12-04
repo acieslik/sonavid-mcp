@@ -18,7 +18,8 @@ rpc() {
     -H "Authorization: Bearer $SONAVID_API_KEY" \
     -H "Content-Type: application/json" \
     -H "Accept: application/json, text/event-stream" \
-    -d "$(jq -nc --arg m "$method" --argjson p "$params" '{jsonrpc:"2.0",id:1,method:$m,params:$p}')")
+    -d "$(jq -nc --arg m "$method" --argjson p "$params" \
+      '{jsonrpc:"2.0",id:1,method:$m} + (if $p == null then {} else {params:$p} end)')")
   status=${body##*$'\n'}
   body=${body%$'\n'*}
   if [[ $status != 200 ]]; then
