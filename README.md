@@ -121,17 +121,9 @@ clients ask first.
 | [GitHub Actions](examples/github-actions/release-video.yml) | Narrate a demo video on every release                          |
 | [Prompts](examples/prompts.md)                              | Copy-paste requests for any assistant                          |
 
-```text
-$ npm run narrate -- https://sonavid.com/examples/saas-walkthrough-silent.mp4
-1/5 Fetching the video
-    Project d6d2c579-9057-4090-807b-80658ccea94f
-2/5 Writing the script (16 credits)
-    11 segments, first: "Welcome to the landing page for the Beta Course, …"
-3/5 Speaking it (64 credits)
-4/5 Rendering (free)
-5/5 Done — 3913 credits left
-    https://sonavid.com/api/download/…/render_final.mp4?exp=…&sig=…
-```
+<img src="assets/terminal-demo.gif" width="800" alt="The TypeScript sample narrating a silent video over MCP: download, script, voiceover, render, signed download link">
+
+<sub>A real run of the TypeScript sample against `https://sonavid.com/mcp`, waits shortened.</sub>
 
 ## Good to know
 
