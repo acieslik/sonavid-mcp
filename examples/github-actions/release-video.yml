@@ -1,0 +1,56 @@
+# Narrate a demo video whenever you publish a release.
+#
+# Copy into .github/workflows/ of your own repo and add a repository secret
+# SONAVID_API_KEY. Attach the silent recording to the release as `demo.mp4`
+# (public repos only — the server must be able to download it; otherwise pass
+# a presigned URL by running the workflow by hand).
+name: Release video
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "https URL of the silent video"
+        required: true
+      language:
+        description: "Narration language (BCP-47)"
+        default: "en-US"
+
+permissions:
+  contents: read
+
+jobs:
+  narrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: acieslik/sonavid-mcp
+          path: sonavid-mcp
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the example client
+        working-directory: sonavid-mcp/examples/typescript
+        run: npm ci
+
+      - name: Narrate and render
+        working-directory: sonavid-mcp/examples/typescript
+        env:
+          SONAVID_API_KEY: ${{ secrets.SONAVID_API_KEY }}
+          VIDEO_URL: ${{ inputs.video_url || format('https://github.com/{0}/releases/download/{1}/demo.mp4', github.repository, github.event.release.tag_name) }}
+          LANGUAGE: ${{ inputs.language || 'en-US' }}
+        run: |
+          npm run -s narrate -- "$VIDEO_URL" "$LANGUAGE" | tee narrate.log
+          {
+            echo "### Narrated video"
+            echo
+            grep -o 'https://sonavid.com/api/download/[^ ]*' narrate.log | tail -1
+            echo
+            echo "The link expires after 15 minutes — open the project on sonavid.com for a fresh one."
+          } >> "$GITHUB_STEP_SUMMARY"

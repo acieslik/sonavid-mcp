@@ -1,0 +1,994 @@
+{
+  "name": "SonaVid — narrate a video",
+  "nodes": [
+    {
+      "id": "e06a863c-6c65-40e7-89ab-16e464563f74",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "ff8ca4a0-7f23-4730-a473-8692fcd552cc",
+      "name": "Video URL",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cda84f89-164e-42e3-8e50-7cd1f33f6c41",
+              "name": "videoUrl",
+              "type": "string",
+              "value": "https://sonavid.com/examples/saas-walkthrough-silent.mp4"
+            },
+            {
+              "id": "e215f9a9-f01a-4897-bf2b-33c9bb964178",
+              "name": "language",
+              "type": "string",
+              "value": "en-US"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b50c5614-0b44-4b1e-9a6c-209396a34fcc",
+      "name": "Create project",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "create_project"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ title: 'From n8n', sourceUrl: $json.videoUrl }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "fb0b6924-e633-414e-8c53-5fbb88343247",
+      "name": "Poll download",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_job"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ jobId: $('Create project').first().json.structuredContent.job.id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "a42d433c-c1b1-49f8-8e08-8652d0c7a29b",
+      "name": "download finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "7636318b-1d9e-4b7e-ac38-9135711eafc7",
+              "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2634f914-bd53-447b-98d0-6d531c076711",
+      "name": "Wait (download)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
+        "unit": "seconds"
+      },
+      "webhookId": "4a168c8b-81fa-432d-a71f-d190cfed9068"
+    },
+    {
+      "id": "b3b433de-0cda-464b-9045-8825bb6dc144",
+      "name": "download succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "abee280d-5943-4a93-8960-be9e96e73f99",
+              "leftValue": "={{ $json.structuredContent.job.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "32f8255c-5927-4f9b-a8ae-ad025450d436",
+      "name": "download failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        200
+      ],
+      "parameters": {
+        "errorMessage": "={{ ($json.structuredContent.job.error?.code ?? $json.structuredContent.job.status) + ': download job ' + $json.structuredContent.job.id }}"
+      }
+    },
+    {
+      "id": "b68ffb3f-baa3-40e6-b15b-fc22bfb2487b",
+      "name": "Analyze video",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "analyze_video"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ projectId: $('Create project').first().json.structuredContent.project.id, language: $('Video URL').first().json.language }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "bc4cde86-86c7-4b89-b2aa-784d49b3c181",
+      "name": "Poll analysis",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_job"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ jobId: $('Analyze video').first().json.structuredContent.job.id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "9f784adb-2d96-4a12-a1bf-f4e2c07b36eb",
+      "name": "analysis finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0416903e-90ad-4591-9215-89461376f389",
+              "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ab5c1462-7dd8-411b-a42e-69a9c5e0a242",
+      "name": "Wait (analysis)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        200
+      ],
+      "parameters": {
+        "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
+        "unit": "seconds"
+      },
+      "webhookId": "70de369b-09ac-4bb5-87db-fa4dc24952fc"
+    },
+    {
+      "id": "67121017-ceee-420c-983c-bf9caab5b970",
+      "name": "analysis succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4ccea364-1791-4d58-813b-4ad658a871f3",
+              "leftValue": "={{ $json.structuredContent.job.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b8d7a8b7-ab95-4eed-9e75-015c21eb6d73",
+      "name": "analysis failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        200
+      ],
+      "parameters": {
+        "errorMessage": "={{ ($json.structuredContent.job.error?.code ?? $json.structuredContent.job.status) + ': analysis job ' + $json.structuredContent.job.id }}"
+      }
+    },
+    {
+      "id": "084b9a26-cb35-4156-8f75-fb74ee2c0153",
+      "name": "Generate voiceover",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "generate_voiceover"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ projectId: $('Create project').first().json.structuredContent.project.id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "2349443e-1fbe-434c-b0f7-f02cf5019d73",
+      "name": "Poll voiceover",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        2420,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_job"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ jobId: $('Generate voiceover').first().json.structuredContent.job.id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "f217b526-60a4-4e22-a176-1d700c45c777",
+      "name": "voiceover finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "22f97666-b764-4897-a435-ecca9e05654b",
+              "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "38ececdc-cdd9-4c38-a152-c91b4af7b327",
+      "name": "Wait (voiceover)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        200
+      ],
+      "parameters": {
+        "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
+        "unit": "seconds"
+      },
+      "webhookId": "b3cc0d3a-5595-4833-91df-804d07ee4c69"
+    },
+    {
+      "id": "660033bf-b089-4854-ab4a-98d187b3fcc8",
+      "name": "voiceover succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "e290edae-3f94-40ed-b39f-24dca94a6493",
+              "leftValue": "={{ $json.structuredContent.job.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f40f2034-e14b-4f22-b008-0d203132c3cf",
+      "name": "voiceover failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        200
+      ],
+      "parameters": {
+        "errorMessage": "={{ ($json.structuredContent.job.error?.code ?? $json.structuredContent.job.status) + ': voiceover job ' + $json.structuredContent.job.id }}"
+      }
+    },
+    {
+      "id": "4240914c-c6f6-4803-8975-8f081206ecd8",
+      "name": "Render video",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        3080,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "render_video"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ projectId: $('Create project').first().json.structuredContent.project.id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "57ffbf69-4465-4648-a04f-db40d3ddc85c",
+      "name": "Poll render",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        3300,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_job"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ jobId: $('Render video').first().json.structuredContent.job.id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    },
+    {
+      "id": "6db869fe-36dc-47b9-ac8e-261015afa005",
+      "name": "render finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "5e61498f-3754-42b0-8790-89ecb781920e",
+              "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3facce12-d968-425d-8b04-d143f28f52bc",
+      "name": "Wait (render)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3520,
+        200
+      ],
+      "parameters": {
+        "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
+        "unit": "seconds"
+      },
+      "webhookId": "00edfdd8-b7d1-4469-8a5b-16da23c827d3"
+    },
+    {
+      "id": "f16b8cb8-9206-4406-8322-c2faaa6daf65",
+      "name": "render succeeded?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3740,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "de7dc224-8ae1-4f3b-84c4-a4c05a447d1a",
+              "leftValue": "={{ $json.structuredContent.job.status }}",
+              "rightValue": "succeeded",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "509c5b62-9d8c-4549-926b-2208e5e009cd",
+      "name": "render failed",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        3740,
+        200
+      ],
+      "parameters": {
+        "errorMessage": "={{ ($json.structuredContent.job.error?.code ?? $json.structuredContent.job.status) + ': render job ' + $json.structuredContent.job.id }}"
+      }
+    },
+    {
+      "id": "b27897eb-930e-41be-af77-76bb55496b8d",
+      "name": "Get download URL",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        3960,
+        0
+      ],
+      "parameters": {
+        "endpointUrl": "https://sonavid.com/mcp",
+        "authentication": "bearerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "get_download_url"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify({ projectId: $('Create project').first().json.structuredContent.project.id }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "",
+          "name": "SonaVid API key"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video URL": {
+      "main": [
+        [
+          {
+            "node": "Create project",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll download": {
+      "main": [
+        [
+          {
+            "node": "download finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download finished?": {
+      "main": [
+        [
+          {
+            "node": "download succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait (download)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (download)": {
+      "main": [
+        [
+          {
+            "node": "Poll download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Analyze video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "download failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create project": {
+      "main": [
+        [
+          {
+            "node": "Poll download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll analysis": {
+      "main": [
+        [
+          {
+            "node": "analysis finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analysis finished?": {
+      "main": [
+        [
+          {
+            "node": "analysis succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait (analysis)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (analysis)": {
+      "main": [
+        [
+          {
+            "node": "Poll analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analysis succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Generate voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "analysis failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video": {
+      "main": [
+        [
+          {
+            "node": "Poll analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll voiceover": {
+      "main": [
+        [
+          {
+            "node": "voiceover finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "voiceover finished?": {
+      "main": [
+        [
+          {
+            "node": "voiceover succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait (voiceover)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (voiceover)": {
+      "main": [
+        [
+          {
+            "node": "Poll voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "voiceover succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Render video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "voiceover failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate voiceover": {
+      "main": [
+        [
+          {
+            "node": "Poll voiceover",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll render": {
+      "main": [
+        [
+          {
+            "node": "render finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "render finished?": {
+      "main": [
+        [
+          {
+            "node": "render succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait (render)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait (render)": {
+      "main": [
+        [
+          {
+            "node": "Poll render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "render succeeded?": {
+      "main": [
+        [
+          {
+            "node": "Get download URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "render failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Render video": {
+      "main": [
+        [
+          {
+            "node": "Poll render",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
