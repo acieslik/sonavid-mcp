@@ -32,9 +32,9 @@ interface Schema {
 }
 
 function typeOf(s: Schema): string {
-  if (s.enum) return s.enum.map((v) => `\`${JSON.stringify(v)}\``).join(" \\| ");
-  if (s.anyOf) return [...new Set(s.anyOf.map(typeOf))].join(" \\| ");
-  const t = Array.isArray(s.type) ? s.type.join(" \\| ") : (s.type ?? "any");
+  if (s.enum) return s.enum.map((v) => `\`${JSON.stringify(v)}\``).join(" | ");
+  if (s.anyOf) return [...new Set(s.anyOf.map(typeOf))].join(" | ");
+  const t = Array.isArray(s.type) ? s.type.join(" | ") : (s.type ?? "any");
   if (t === "array" && s.items) return s.items.properties ? "object[]" : `${typeOf(s.items)}[]`;
   const max = s.maximum !== undefined && s.maximum < Number.MAX_SAFE_INTEGER ? s.maximum : undefined;
   const range =

@@ -20,6 +20,7 @@ async def main() -> None:
         title = f"Narrated {datetime.now(timezone.utc):%Y-%m-%d %H:%M}"
         created = await call_tool(client, "create_project", {"title": title, "sourceUrl": video_url})
         project_id = created["project"]["id"]
+        print(f"    Project {project_id}")
         await wait_for_job(client, created["job"]["id"])
 
         cost = await call_tool(client, "estimate_cost", {"projectId": project_id, "operation": "analyze"})
@@ -42,7 +43,6 @@ async def main() -> None:
 
         link = await call_tool(client, "get_download_url", {"projectId": project_id})
         print(f"5/5 Done — {link['usage']['totalCreditsRemaining']} credits left")
-        print(f"    Project {project_id}")
         print(f"    {link['url']}  (expires {link['expiresAt']})")
 
 

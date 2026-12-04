@@ -22,7 +22,9 @@ then add your key as a header in `~/.config/devin/mcp_config.json`
 ```
 
 For a project shared through git, define the server in `.devin/mcp_config.json` **without** the
-header and put the header in `.devin/mcp_config.local.json`, which is gitignored.
+header and put the header in `.devin/mcp_config.local.json`, which is gitignored. Either way the key
+sits in a file only you can read — never commit it, and give Devin a key with a
+[monthly budget](https://sonavid.com/docs/authentication) so a runaway agent can't drain the account.
 
 ## Check it works
 

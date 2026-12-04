@@ -20,6 +20,7 @@ run(async () => {
     sourceUrl: videoUrl,
   });
   const projectId: string = created.project.id;
+  console.log(`    Project ${projectId}`);
   await waitForJob(client, created.job.id, undefined, progress);
 
   const analyzeCost = await callTool(client, "estimate_cost", { projectId, operation: "analyze" });
@@ -41,7 +42,6 @@ run(async () => {
 
   const link = await callTool(client, "get_download_url", { projectId });
   console.log(`\n5/5 Done — ${link.usage.totalCreditsRemaining} credits left`);
-  console.log(`    Project ${projectId}`);
   console.log(`    ${link.url}  (expires ${link.expiresAt})`);
   await client.close();
 });

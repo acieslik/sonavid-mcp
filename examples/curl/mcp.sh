@@ -15,7 +15,7 @@ NO_ARGS='{}'
 rpc() {
   local method=$1 params=${2:-null} body status
   body=$(curl -sS -w '\n%{http_code}' -X POST "$MCP_URL" \
-    -H "Authorization: Bearer $SONAVID_API_KEY" \
+    -H @<(printf 'Authorization: Bearer %s\n' "$SONAVID_API_KEY") \
     -H "Content-Type: application/json" \
     -H "Accept: application/json, text/event-stream" \
     -d "$(jq -nc --arg m "$method" --argjson p "$params" \
@@ -23,7 +23,13 @@ rpc() {
   status=${body##*$'\n'}
   body=${body%$'\n'*}
   if [[ $status != 200 ]]; then
-    jq -r '"\(.code // "HTTP_'"$status"'"): \(.error // .error.message // "request failed")"' <<<"$body" >&2
+    if jq -e . >/dev/null 2>&1 <<<"$body"; then
+      jq -r --arg s "$status" \
+        '"\(.code // "HTTP_\($s)"): \((.error | strings) // .error.message // "request failed")"' \
+        <<<"$body" >&2
+    else
+      echo "HTTP_$status: unexpected non-JSON response from $MCP_URL" >&2
+    fi
     exit 1
   fi
   jq -e 'has("error") | not' >/dev/null <<<"$body" || {

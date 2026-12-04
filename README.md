@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://registry.modelcontextprotocol.io/v0/servers?search=com.sonavid/mcp"><img alt="MCP Registry" src="https://img.shields.io/badge/MCP_Registry-com.sonavid%2Fmcp-5b5ee8"></a>
+  <a href="server.json"><img alt="MCP Registry" src="https://img.shields.io/badge/MCP_Registry-com.sonavid%2Fmcp-5b5ee8"></a>
   <a href="https://sonavid.com/docs/mcp"><img alt="Docs" src="https://img.shields.io/badge/docs-sonavid.com-0077c8"></a>
   <a href="https://github.com/acieslik/sonavid-mcp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/acieslik/sonavid-mcp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-94a3b8"></a>
@@ -124,11 +124,13 @@ clients ask first.
 ```text
 $ npm run narrate -- https://sonavid.com/examples/saas-walkthrough-silent.mp4
 1/5 Fetching the video
+    Project d6d2c579-9057-4090-807b-80658ccea94f
 2/5 Writing the script (16 credits)
     11 segments, first: "Welcome to the landing page for the Beta Course, …"
 3/5 Speaking it (64 credits)
 4/5 Rendering (free)
 5/5 Done — 3913 credits left
+    https://sonavid.com/api/download/…/render_final.mp4?exp=…&sig=…
 ```
 
 ## Good to know

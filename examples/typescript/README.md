@@ -17,6 +17,7 @@ cp ../../.env.example .env   # then paste your sv_live_ key
 ```text
 $ npm run narrate -- https://sonavid.com/examples/saas-walkthrough-silent.mp4
 1/5 Fetching the video
+    Project d6d2c579-9057-4090-807b-80658ccea94f
 2/5 Writing the script (16 credits)
     11 segments, first: "Welcome to the landing page for the Beta Course, …"
 3/5 Speaking it (64 credits)
