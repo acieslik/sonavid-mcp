@@ -1,0 +1,22 @@
+name: Add or fix a client setup
+description: Share a working config for an MCP client that isn't covered yet, or report one that changed.
+labels: [client-config]
+body:
+  - type: input
+    id: client
+    attributes:
+      label: Client and version
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Working config
+      description: Replace your key with `sv_live_...` or an environment variable.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: docs
+    attributes:
+      label: Link to the client's MCP docs

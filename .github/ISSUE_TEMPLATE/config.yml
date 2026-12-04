@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Account, billing or credits
+    url: mailto:support@sonavid.com
+    about: Questions about your plan, invoices or credit balance.
+  - name: Full documentation
+    url: https://sonavid.com/docs/mcp
+    about: MCP guide, REST API reference, recipes and error codes.
