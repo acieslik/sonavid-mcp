@@ -1,0 +1,22 @@
+{
+  "name": "sonavid-mcp-typescript-examples",
+  "private": true,
+  "type": "module",
+  "description": "SonaVid MCP server — TypeScript examples using the official MCP SDK",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "quickstart": "tsx src/quickstart.ts",
+    "narrate": "tsx src/narrate.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.23.0",
+    "typescript": "^5.9.0"
+  }
+}
