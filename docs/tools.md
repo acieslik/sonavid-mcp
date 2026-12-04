@@ -59,8 +59,8 @@ Create a project. With `sourceUrl`, the video is downloaded server-side — that
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `title` | string |  |  |
-| `sourceUrl` | string |  |  |
+| `title` | string |  | A name for the project, shown in the SonaVid app. |
+| `sourceUrl` | string |  | A public https link to the video (a presigned S3 URL works). The server downloads it as a job. |
 
 ### list_projects
 
@@ -70,8 +70,8 @@ The account's projects, newest first. Free and instant.
 
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
-| `limit` | integer (1–100) |  |  |
-| `offset` | integer (≥ 0) |  |  |
+| `limit` | integer (1–100) |  | How many items to return, 1–100. |
+| `offset` | integer (≥ 0) |  | How many items to skip; use the previous page's `nextOffset`. |
 
 ### get_project
 
@@ -116,10 +116,10 @@ Replace the whole narration script. Send every segment you want to keep — anyt
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `projectId` | string | yes | The project id returned by create_project. |
-| `segments` | object[] | yes |  |
-| `segments[].start` | number (≥ 0) | yes |  |
-| `segments[].end` | number (≥ 0) | yes |  |
-| `segments[].text` | string | yes |  |
+| `segments` | object[] | yes | The complete script, in order. Segments you leave out are deleted. |
+| `segments[].start` | number (≥ 0) | yes | Second in the video where this line starts. |
+| `segments[].end` | number (≥ 0) | yes | Second where it ends; must be after `start`. |
+| `segments[].text` | string | yes | What the narrator says. |
 | `segments[].delivery_style` | string |  | How this line is delivered, e.g. `excited and upbeat`. Overrides the project's `ttsStyle`; omit to inherit it. |
 
 ### configure_audio
@@ -133,8 +133,8 @@ Set the voice, delivery style, language and audio mix on the project. These are 
 | `projectId` | string | yes | The project id returned by create_project. |
 | `voiceName` | string |  | A voice `name` from list_voices. Applied at generate_voiceover time. |
 | `language` | string |  | BCP-47 code from list_languages, e.g. `de-DE`. |
-| `ttsStyle` | string \\| null |  | How the whole narration is delivered, e.g. `calm`, `warm`, `excited and upbeat`. Mood and pace only — age, gender and accent belong to the voice. Null removes it. Single lines override it with `delivery_style` in update_script. |
-| `musicTheme` | string \\| null |  | A theme id from list_music_themes (theme:sonican-nova-notes-upbeat-corporate-loop-268948, theme:sonican-babies-piano-delicate-loop-356793, theme:musinova-minimal-techno-ambient-loop-edit-483369, …). Pass null to remove the background music. |
+| `ttsStyle` | string \| null |  | How the whole narration is delivered, e.g. `calm`, `warm`, `excited and upbeat`. Mood and pace only — age, gender and accent belong to the voice. Null removes it. Single lines override it with `delivery_style` in update_script. |
+| `musicTheme` | string \| null |  | A theme id from list_music_themes (theme:sonican-nova-notes-upbeat-corporate-loop-268948, theme:sonican-babies-piano-delicate-loop-356793, theme:musinova-minimal-techno-ambient-loop-edit-483369, …). Pass null to remove the background music. |
 | `musicVolume` | integer (0–100) |  | 0–100. Default 30. |
 | `musicDuck` | boolean |  | Lower the music while the voiceover speaks. |
 | `keepOriginalAudio` | boolean |  | Keep the video's own soundtrack under the narration. |
@@ -151,7 +151,7 @@ What an operation would cost in credits, without spending anything. Uses the sam
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `projectId` | string | yes | The project id returned by create_project. |
-| `operation` | `"analyze"` \\| `"audio"` \\| `"render"` | yes | `analyze` (5 credits per minute of video), `audio` (about 30 per minute of speech), or `render` (always free). |
+| `operation` | `"analyze"` \| `"audio"` \| `"render"` | yes | `analyze` (5 credits per minute of video), `audio` (about 30 per minute of speech), or `render` (always free). |
 
 ## Pipeline
 
@@ -166,9 +166,9 @@ Watch the project's video and write a narration script for it. ASYNCHRONOUS: ret
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `projectId` | string | yes | The project id returned by create_project. |
-| `language` | string |  | A BCP-47 code from `GET /languages`, e.g. `en-US` or `de-DE`. |
-| `promptTemplate` | string |  |  |
-| `contentType` | string |  | A content type id from `GET /content-types`, e.g. `saas-demo` or `wildlife-nature`. |
+| `language` | string |  | A BCP-47 code such as `en-US` or `de-DE`; the full list comes from list_languages (MCP) or /languages (REST). |
+| `promptTemplate` | string |  | Extra instructions for the script writer, e.g. the product name or words to avoid. |
+| `contentType` | string |  | What the footage is, which steers how the script is segmented and what it focuses on: one of `saas-demo`, `product-physical`, `wildlife-nature`, `sports`, `social-media`, `tutorial-screencast`, `talk-event`, `travel-tour`, `gameplay`, `cooking-howto`, `interview`, `generic`. |
 | `style` | string |  | Tone of the written script, e.g. `playful`. How the voice delivers it is the project's `ttsStyle`. |
 
 ### generate_voiceover
@@ -180,10 +180,10 @@ Speak the current script with the project's configured voice and language. ASYNC
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `projectId` | string | yes | The project id returned by create_project. |
-| `voiceName` | string |  | A voice `name` from `GET /voices`, e.g. `Kore` or a native voice id. |
-| `language` | string |  | A BCP-47 code from `GET /languages`, e.g. `en-US` or `de-DE`. |
-| `changedIndices` | integer (≥ 0)[] |  |  |
-| `force` | boolean |  |  |
+| `voiceName` | string |  | A voice `name` such as `Kore` or a native voice id; the list comes from list_voices (MCP) or /voices (REST). |
+| `language` | string |  | A BCP-47 code such as `en-US` or `de-DE`; the full list comes from list_languages (MCP) or /languages (REST). |
+| `changedIndices` | integer (≥ 0)[] |  | Zero-based segment indices to speak again; the rest keep their current audio. |
+| `force` | boolean |  | Speak again even where the text is unchanged. Charged again. |
 
 ### render_video
 
