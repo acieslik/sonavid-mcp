@@ -35,9 +35,14 @@ function typeOf(s: Schema): string {
   if (s.enum) return s.enum.map((v) => `\`${JSON.stringify(v)}\``).join(" \\| ");
   if (s.anyOf) return [...new Set(s.anyOf.map(typeOf))].join(" \\| ");
   const t = Array.isArray(s.type) ? s.type.join(" \\| ") : (s.type ?? "any");
-  if (t === "array" && s.items) return `${typeOf(s.items)}[]`;
+  if (t === "array" && s.items) return s.items.properties ? "object[]" : `${typeOf(s.items)}[]`;
+  const max = s.maximum !== undefined && s.maximum < Number.MAX_SAFE_INTEGER ? s.maximum : undefined;
   const range =
-    s.minimum !== undefined && s.maximum !== undefined ? ` (${s.minimum}–${s.maximum})` : "";
+    s.minimum !== undefined && max !== undefined
+      ? ` (${s.minimum}–${max})`
+      : s.minimum !== undefined
+        ? ` (≥ ${s.minimum})`
+        : "";
   return t + range;
 }
 
@@ -93,6 +98,12 @@ run(async () => {
       for (const [prop, s] of props) {
         const required = schema.required?.includes(prop) ? "yes" : "";
         out.push(`| \`${prop}\` | ${cell(typeOf(s))} | ${required} | ${cell(s.description)} |`);
+        for (const [sub, ss] of Object.entries(s.items?.properties ?? {})) {
+          const subRequired = s.items?.required?.includes(sub) ? "yes" : "";
+          out.push(
+            `| \`${prop}[].${sub}\` | ${cell(typeOf(ss))} | ${subRequired} | ${cell(ss.description)} |`,
+          );
+        }
       }
       out.push("");
     }
@@ -103,7 +114,10 @@ run(async () => {
     out.push(`| \`${r.uri}\` | ${cell(r.name)} | ${cell(r.description)} |`);
   }
 
-  writeFileSync(new URL("../../../docs/tools.md", import.meta.url), out.join("\n") + "\n");
+  writeFileSync(
+    new URL("../../../docs/tools.md", import.meta.url),
+    out.join("\n").replace(/\n{3,}/g, "\n\n") + "\n",
+  );
   console.log(`docs/tools.md: ${tools.length} tools, ${resources.length} resources`);
   await client.close();
 });
