@@ -2,7 +2,7 @@
   "name": "SonaVid — narrate a video",
   "nodes": [
     {
-      "id": "e06a863c-6c65-40e7-89ab-16e464563f74",
+      "id": "9bc121cb-191a-4e12-bd54-c4e07746e48c",
       "name": "Start",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -13,7 +13,7 @@
       "parameters": {}
     },
     {
-      "id": "ff8ca4a0-7f23-4730-a473-8692fcd552cc",
+      "id": "8c5852b1-0698-41aa-bb0a-ec5e20d9d13e",
       "name": "Video URL",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -25,13 +25,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "cda84f89-164e-42e3-8e50-7cd1f33f6c41",
+              "id": "f1951d31-44ee-4283-9e7e-c87a9676da2e",
               "name": "videoUrl",
               "type": "string",
               "value": "https://sonavid.com/examples/saas-walkthrough-silent.mp4"
             },
             {
-              "id": "e215f9a9-f01a-4897-bf2b-33c9bb964178",
+              "id": "056e8c74-e2dd-45a0-ae6b-6d56e04bd268",
               "name": "language",
               "type": "string",
               "value": "en-US"
@@ -42,7 +42,7 @@
       }
     },
     {
-      "id": "b50c5614-0b44-4b1e-9a6c-209396a34fcc",
+      "id": "209d5c02-0bc5-4e90-ab2d-9ca3d46c07a4",
       "name": "Create project",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -51,6 +51,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -72,7 +73,7 @@
       }
     },
     {
-      "id": "fb0b6924-e633-414e-8c53-5fbb88343247",
+      "id": "c2e7ae10-68e9-48e7-9a7d-eaf7e3641e4c",
       "name": "Poll download",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -81,6 +82,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -102,7 +104,7 @@
       }
     },
     {
-      "id": "a42d433c-c1b1-49f8-8e08-8652d0c7a29b",
+      "id": "54bc41de-b44e-49e1-ae0b-c732053c2f8c",
       "name": "download finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -120,7 +122,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "7636318b-1d9e-4b7e-ac38-9135711eafc7",
+              "id": "1c55f48d-1037-4226-9be5-c4513132ba39",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -135,7 +137,7 @@
       }
     },
     {
-      "id": "2634f914-bd53-447b-98d0-6d531c076711",
+      "id": "fcc4b472-1eba-4470-bc8f-b0f8128ea1de",
       "name": "Wait (download)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -147,10 +149,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "4a168c8b-81fa-432d-a71f-d190cfed9068"
+      "webhookId": "4af2692c-72b3-4544-a2a4-80b2cf9a27c3"
     },
     {
-      "id": "b3b433de-0cda-464b-9045-8825bb6dc144",
+      "id": "9d07147d-b089-4196-a19f-c30797a09a1d",
       "name": "download succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -168,7 +170,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "abee280d-5943-4a93-8960-be9e96e73f99",
+              "id": "ef9ac111-b637-4227-8653-0be3b9fce822",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -182,7 +184,7 @@
       }
     },
     {
-      "id": "32f8255c-5927-4f9b-a8ae-ad025450d436",
+      "id": "3ec88ddb-bdf1-4bbb-89e0-62f2e48c69f5",
       "name": "download failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -195,7 +197,7 @@
       }
     },
     {
-      "id": "b68ffb3f-baa3-40e6-b15b-fc22bfb2487b",
+      "id": "0529fa26-c5db-4605-a89c-5c1f23212fd4",
       "name": "Analyze video",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -204,6 +206,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -225,7 +228,7 @@
       }
     },
     {
-      "id": "bc4cde86-86c7-4b89-b2aa-784d49b3c181",
+      "id": "7b30a71d-257c-455d-bdc2-287ed793cdb1",
       "name": "Poll analysis",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -234,6 +237,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -255,7 +259,7 @@
       }
     },
     {
-      "id": "9f784adb-2d96-4a12-a1bf-f4e2c07b36eb",
+      "id": "24feceba-042b-4feb-9af4-ccf1c7d189db",
       "name": "analysis finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -273,7 +277,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "0416903e-90ad-4591-9215-89461376f389",
+              "id": "d1232f33-22e3-4727-a75b-bc3f4e8e2550",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -288,7 +292,7 @@
       }
     },
     {
-      "id": "ab5c1462-7dd8-411b-a42e-69a9c5e0a242",
+      "id": "5344bebe-af4d-421d-82b5-8fc2ea8ad2ee",
       "name": "Wait (analysis)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -300,10 +304,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "70de369b-09ac-4bb5-87db-fa4dc24952fc"
+      "webhookId": "49ad6739-30fc-4e43-8093-2a49e06c5326"
     },
     {
-      "id": "67121017-ceee-420c-983c-bf9caab5b970",
+      "id": "09c3b019-6955-4f13-9d5f-9803678e79c8",
       "name": "analysis succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -321,7 +325,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "4ccea364-1791-4d58-813b-4ad658a871f3",
+              "id": "7a7ef15d-0295-438e-9cb2-943027e66f73",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -335,7 +339,7 @@
       }
     },
     {
-      "id": "b8d7a8b7-ab95-4eed-9e75-015c21eb6d73",
+      "id": "54edd4a0-cb45-46dd-92d0-54fcfed8eab3",
       "name": "analysis failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -348,7 +352,7 @@
       }
     },
     {
-      "id": "084b9a26-cb35-4156-8f75-fb74ee2c0153",
+      "id": "b4695497-0f75-4a36-ac4d-347596d0416a",
       "name": "Generate voiceover",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -357,6 +361,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -378,7 +383,7 @@
       }
     },
     {
-      "id": "2349443e-1fbe-434c-b0f7-f02cf5019d73",
+      "id": "f92c78fb-a421-424e-a72c-8538076fe939",
       "name": "Poll voiceover",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -387,6 +392,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -408,7 +414,7 @@
       }
     },
     {
-      "id": "f217b526-60a4-4e22-a176-1d700c45c777",
+      "id": "346ce095-7841-4a5c-ae48-3989637da571",
       "name": "voiceover finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -426,7 +432,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "22f97666-b764-4897-a435-ecca9e05654b",
+              "id": "51a0f9a6-710f-4e24-806e-d7fc96d4bb6f",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -441,7 +447,7 @@
       }
     },
     {
-      "id": "38ececdc-cdd9-4c38-a152-c91b4af7b327",
+      "id": "ec4ad1c7-f571-443a-976b-2a89a241d67f",
       "name": "Wait (voiceover)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -453,10 +459,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "b3cc0d3a-5595-4833-91df-804d07ee4c69"
+      "webhookId": "220119bd-0ca3-467c-a070-6ef92a27e5d8"
     },
     {
-      "id": "660033bf-b089-4854-ab4a-98d187b3fcc8",
+      "id": "b2145104-d5f5-46e1-9a63-899c76ff991e",
       "name": "voiceover succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -474,7 +480,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "e290edae-3f94-40ed-b39f-24dca94a6493",
+              "id": "52a54253-48f2-4601-8939-9623b4883b1a",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -488,7 +494,7 @@
       }
     },
     {
-      "id": "f40f2034-e14b-4f22-b008-0d203132c3cf",
+      "id": "1cdf3a00-6861-4e89-9f66-ca1594f73f8a",
       "name": "voiceover failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -501,7 +507,7 @@
       }
     },
     {
-      "id": "4240914c-c6f6-4803-8975-8f081206ecd8",
+      "id": "59aa8d97-a228-4e49-98bb-52696de57bd4",
       "name": "Render video",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -510,6 +516,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -531,7 +538,7 @@
       }
     },
     {
-      "id": "57ffbf69-4465-4648-a04f-db40d3ddc85c",
+      "id": "e5ff1ae9-540f-4a51-a6b7-b3eaa57e1099",
       "name": "Poll render",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -540,6 +547,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
@@ -561,7 +569,7 @@
       }
     },
     {
-      "id": "6db869fe-36dc-47b9-ac8e-261015afa005",
+      "id": "faeeb9cb-105e-4736-9487-867b45458319",
       "name": "render finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -579,7 +587,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "5e61498f-3754-42b0-8790-89ecb781920e",
+              "id": "377ef493-4dae-45b0-95c1-5e7cf25310fa",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -594,7 +602,7 @@
       }
     },
     {
-      "id": "3facce12-d968-425d-8b04-d143f28f52bc",
+      "id": "26379c71-1a9c-417f-8df4-62a5333b4bcc",
       "name": "Wait (render)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -606,10 +614,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "00edfdd8-b7d1-4469-8a5b-16da23c827d3"
+      "webhookId": "1a7cc48b-9c9a-4b34-a8f8-904b95a5ea10"
     },
     {
-      "id": "f16b8cb8-9206-4406-8322-c2faaa6daf65",
+      "id": "8c43e203-a882-4b81-8cd9-b8b347c9b085",
       "name": "render succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -627,7 +635,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "de7dc224-8ae1-4f3b-84c4-a4c05a447d1a",
+              "id": "41933e74-23dd-48c6-9757-537415500f61",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -641,7 +649,7 @@
       }
     },
     {
-      "id": "509c5b62-9d8c-4549-926b-2208e5e009cd",
+      "id": "68337a2b-d4b2-4fce-89bf-4f4742583bd1",
       "name": "render failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -654,7 +662,7 @@
       }
     },
     {
-      "id": "b27897eb-930e-41be-af77-76bb55496b8d",
+      "id": "256b2026-3b1e-4a0c-b526-fc7f7efa0796",
       "name": "Get download URL",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -663,6 +671,7 @@
         0
       ],
       "parameters": {
+        "serverTransport": "httpStreamable",
         "endpointUrl": "https://sonavid.com/mcp",
         "authentication": "bearerAuth",
         "tool": {
