@@ -28,9 +28,9 @@ def _api_key() -> str:
     env = Path(".env")
     if env.exists():
         for line in env.read_text().splitlines():
-            name, _, value = line.partition("=")
+            name, _, value = line.removeprefix("export ").partition("=")
             if name.strip() and not name.startswith("#"):
-                os.environ.setdefault(name.strip(), value.strip())
+                os.environ.setdefault(name.strip(), value.strip().strip("\"'"))
     key = os.environ.get("SONAVID_API_KEY")
     if not key:
         sys.exit("Set SONAVID_API_KEY (an sv_live_ key from https://sonavid.com/app/profile).")
@@ -40,20 +40,21 @@ def _api_key() -> str:
 @asynccontextmanager
 async def connect() -> AsyncIterator[Client]:
     http = create_mcp_http_client(headers={"Authorization": f"Bearer {_api_key()}"})
-    http.event_hooks["response"].append(_raise_auth_error)
+    http.event_hooks["response"].append(_raise_server_error)
     async with http, Client(streamable_http_client(MCP_URL, http_client=http)) as client:
         yield client
 
 
-async def _raise_auth_error(response: Any) -> None:
-    # The SDK reports any HTTP error as a generic one; the body says what is actually wrong.
-    if response.status_code in (401, 403, 429):
+async def _raise_server_error(response: Any) -> None:
+    # The SDK reports any HTTP error as a generic one; the body's code says what is actually wrong.
+    if response.status_code >= 400:
         await response.aread()
         try:
             body = response.json()
-            raise SonaVidError(f"{body['code']}: {body['error']}")
-        except (ValueError, KeyError):
-            raise SonaVidError(f"HTTP_{response.status_code}: {response.text[:200]}") from None
+        except ValueError:
+            return
+        if isinstance(body, dict) and isinstance(body.get("code"), str):
+            raise SonaVidError(f"{body['code']}: {body.get('error', 'request refused')}")
 
 
 async def call_tool(client: Client, name: str, args: dict[str, Any] | None = None) -> dict[str, Any]:

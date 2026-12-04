@@ -43,9 +43,25 @@ export async function connect(): Promise<Client> {
   const client = new Client({ name: "sonavid-example", version: "1.0.0" });
   const transport = new StreamableHTTPClientTransport(new URL(MCP_URL), {
     requestInit: { headers: { Authorization: `Bearer ${key}` } },
+    fetch: fetchWithServerErrors,
   });
   await client.connect(transport);
   return client;
+}
+
+// The SDK reports HTTP errors with the raw body; the body's code says what is actually wrong.
+async function fetchWithServerErrors(url: string | URL, init?: RequestInit): Promise<Response> {
+  const response = await fetch(url, init);
+  if (response.status >= 400) {
+    const body = (await response.clone().json().catch(() => null)) as {
+      code?: unknown;
+      error?: unknown;
+    } | null;
+    if (typeof body?.code === "string") {
+      throw new SonaVidError(`${body.code}: ${String(body.error ?? "request refused")}`, body.code);
+    }
+  }
+  return response;
 }
 
 /** Call a tool and return its structuredContent; tool errors become SonaVidError. */
@@ -73,7 +89,7 @@ export async function waitForJob(
   for (;;) {
     const { job } = await callTool<{ job: Job }>(client, "get_job", { jobId });
     onProgress?.(job);
-    if (job.nextPollSeconds === null) {
+    if (job.nextPollSeconds == null) {
       if (job.status === "succeeded") return job;
       throw new SonaVidError(
         `${job.error?.code ?? "JOB_" + job.status.toUpperCase()}: job ${job.id} ${job.status}`,

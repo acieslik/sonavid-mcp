@@ -56,7 +56,7 @@ More in [examples/prompts.md](examples/prompts.md).
      --header "Authorization: Bearer $SONAVID_API_KEY"
    ```
 
-   or for any client that reads an `mcpServers` file (VS Code, Cursor, Claude Code `.mcp.json`):
+   or for clients that read an `mcpServers` file (VS Code, Claude Code `.mcp.json`):
 
    ```json
    {
@@ -69,6 +69,8 @@ More in [examples/prompts.md](examples/prompts.md).
      }
    }
    ```
+
+   Cursor uses the same block with `${env:SONAVID_API_KEY}` — see [clients/cursor.md](clients/cursor.md).
 
 4. **Ask:** *"What's my SonaVid credit balance?"* — the assistant should call `get_account`.
 

@@ -2,7 +2,7 @@
   "name": "SonaVid — narrate a video",
   "nodes": [
     {
-      "id": "9bc121cb-191a-4e12-bd54-c4e07746e48c",
+      "id": "78480a5f-b547-4667-bca9-64bacb06234a",
       "name": "Start",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
@@ -13,7 +13,7 @@
       "parameters": {}
     },
     {
-      "id": "8c5852b1-0698-41aa-bb0a-ec5e20d9d13e",
+      "id": "3714cf27-34b6-43b0-82a6-df0debe71be8",
       "name": "Video URL",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -25,13 +25,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "f1951d31-44ee-4283-9e7e-c87a9676da2e",
+              "id": "7cc0928e-ab18-4470-ba0b-c10a408d4b5d",
               "name": "videoUrl",
               "type": "string",
               "value": "https://sonavid.com/examples/saas-walkthrough-silent.mp4"
             },
             {
-              "id": "056e8c74-e2dd-45a0-ae6b-6d56e04bd268",
+              "id": "a66d166f-b496-43c3-87a1-45f425517324",
               "name": "language",
               "type": "string",
               "value": "en-US"
@@ -42,7 +42,7 @@
       }
     },
     {
-      "id": "209d5c02-0bc5-4e90-ab2d-9ca3d46c07a4",
+      "id": "c77446b3-6cdd-4366-b5e8-8d5d11b050ff",
       "name": "Create project",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -73,7 +73,7 @@
       }
     },
     {
-      "id": "c2e7ae10-68e9-48e7-9a7d-eaf7e3641e4c",
+      "id": "fc75c567-5385-44f5-ad7c-5243ae4a8aaa",
       "name": "Poll download",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -104,7 +104,7 @@
       }
     },
     {
-      "id": "54bc41de-b44e-49e1-ae0b-c732053c2f8c",
+      "id": "f96171f6-9bd6-4f46-98bd-7c18ceec388f",
       "name": "download finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -122,7 +122,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "1c55f48d-1037-4226-9be5-c4513132ba39",
+              "id": "4844e542-1583-41b2-a052-b5942d32fd14",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -137,7 +137,7 @@
       }
     },
     {
-      "id": "fcc4b472-1eba-4470-bc8f-b0f8128ea1de",
+      "id": "391cdfac-03e2-4e82-9f6a-98cdb4d2e1ad",
       "name": "Wait (download)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -149,10 +149,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "4af2692c-72b3-4544-a2a4-80b2cf9a27c3"
+      "webhookId": "9618f8d0-4a7a-431c-bff6-15ac96befb15"
     },
     {
-      "id": "9d07147d-b089-4196-a19f-c30797a09a1d",
+      "id": "7d32745a-e387-41c2-98b5-fef339044bbf",
       "name": "download succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -170,7 +170,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "ef9ac111-b637-4227-8653-0be3b9fce822",
+              "id": "a7d9350a-4644-430b-a835-6b97c3b1695c",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -184,7 +184,7 @@
       }
     },
     {
-      "id": "3ec88ddb-bdf1-4bbb-89e0-62f2e48c69f5",
+      "id": "7080af00-a76a-4e1f-92ef-1c6af3e80d1c",
       "name": "download failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -197,7 +197,52 @@
       }
     },
     {
-      "id": "0529fa26-c5db-4605-a89c-5c1f23212fd4",
+      "id": "ab46821e-7d40-4e67-b167-ed9e2cd3ecfb",
+      "name": "download timed out?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "b4df66ed-c50a-489e-845c-85cfb156fb04",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 240,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "bf7a4e57-0412-4b94-845e-248a0e7b59d7",
+      "name": "download gave up",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        880,
+        400
+      ],
+      "parameters": {
+        "errorMessage": "=TIMEOUT: download job {{ $json.structuredContent.job.id }} still {{ $json.structuredContent.job.status }} after 240 polls"
+      }
+    },
+    {
+      "id": "56903710-ba8e-4f2a-b81e-76dc1cf7abaf",
       "name": "Analyze video",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -228,7 +273,7 @@
       }
     },
     {
-      "id": "7b30a71d-257c-455d-bdc2-287ed793cdb1",
+      "id": "b3dc9e8f-e207-459d-8115-89f006458f46",
       "name": "Poll analysis",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -259,7 +304,7 @@
       }
     },
     {
-      "id": "24feceba-042b-4feb-9af4-ccf1c7d189db",
+      "id": "fb32a7e0-0c87-43c8-8721-20b80c165de3",
       "name": "analysis finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -277,7 +322,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "d1232f33-22e3-4727-a75b-bc3f4e8e2550",
+              "id": "73b213fc-1234-4335-8151-54f44054d478",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -292,7 +337,7 @@
       }
     },
     {
-      "id": "5344bebe-af4d-421d-82b5-8fc2ea8ad2ee",
+      "id": "cb9cad8a-46d5-4658-b54d-0ae607ea8b98",
       "name": "Wait (analysis)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -304,10 +349,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "49ad6739-30fc-4e43-8093-2a49e06c5326"
+      "webhookId": "0efbaba4-836d-4437-8626-d8bf4b67aff1"
     },
     {
-      "id": "09c3b019-6955-4f13-9d5f-9803678e79c8",
+      "id": "5ad8d394-492a-491b-b98e-32e75be4fbe3",
       "name": "analysis succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -325,7 +370,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "7a7ef15d-0295-438e-9cb2-943027e66f73",
+              "id": "e5ae4677-46e3-447c-b35d-b44772badcec",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -339,7 +384,7 @@
       }
     },
     {
-      "id": "54edd4a0-cb45-46dd-92d0-54fcfed8eab3",
+      "id": "f5802e27-0bfb-426d-b1e3-3a5caef2c022",
       "name": "analysis failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -352,7 +397,52 @@
       }
     },
     {
-      "id": "b4695497-0f75-4a36-ac4d-347596d0416a",
+      "id": "b9bbf4a7-00f2-4944-9672-99d13fade752",
+      "name": "analysis timed out?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1760,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "ffc50c84-f6dc-467f-810f-7bf60fbba32a",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 240,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "cf0d2a64-08d3-4ee0-ba0c-943d1d78caa0",
+      "name": "analysis gave up",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        400
+      ],
+      "parameters": {
+        "errorMessage": "=TIMEOUT: analysis job {{ $json.structuredContent.job.id }} still {{ $json.structuredContent.job.status }} after 240 polls"
+      }
+    },
+    {
+      "id": "572babc1-f1e1-43b3-af37-d83de18e3837",
       "name": "Generate voiceover",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -383,7 +473,7 @@
       }
     },
     {
-      "id": "f92c78fb-a421-424e-a72c-8538076fe939",
+      "id": "4bd6f945-a8d7-403d-801a-3362a12856fd",
       "name": "Poll voiceover",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -414,7 +504,7 @@
       }
     },
     {
-      "id": "346ce095-7841-4a5c-ae48-3989637da571",
+      "id": "3fe62cca-005a-436b-93a3-fc22f55f3434",
       "name": "voiceover finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -432,7 +522,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "51a0f9a6-710f-4e24-806e-d7fc96d4bb6f",
+              "id": "26e60798-b8e5-4cb8-ad42-e41f6a9f881f",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -447,7 +537,7 @@
       }
     },
     {
-      "id": "ec4ad1c7-f571-443a-976b-2a89a241d67f",
+      "id": "003ff447-a61e-471d-900c-d91f701e127c",
       "name": "Wait (voiceover)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -459,10 +549,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "220119bd-0ca3-467c-a070-6ef92a27e5d8"
+      "webhookId": "ad1feb3d-5a9b-4c06-a5ac-eb71087bca86"
     },
     {
-      "id": "b2145104-d5f5-46e1-9a63-899c76ff991e",
+      "id": "1307e0db-5e64-4223-843a-7ef0076c84e4",
       "name": "voiceover succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -480,7 +570,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "52a54253-48f2-4601-8939-9623b4883b1a",
+              "id": "6cf8dc41-e315-484a-b62f-3d4bb81ae405",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -494,7 +584,7 @@
       }
     },
     {
-      "id": "1cdf3a00-6861-4e89-9f66-ca1594f73f8a",
+      "id": "2d3c61ad-bdc6-4aea-a79e-a15dc82b4cb7",
       "name": "voiceover failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -507,7 +597,52 @@
       }
     },
     {
-      "id": "59aa8d97-a228-4e49-98bb-52696de57bd4",
+      "id": "daf46f0c-1b0f-4791-875f-c708435c2e65",
+      "name": "voiceover timed out?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2640,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "95796f6b-32dc-4bd8-8e96-e77c037c31f3",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 240,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3b7873b3-7a27-44e9-abed-be4020222a5d",
+      "name": "voiceover gave up",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        2640,
+        400
+      ],
+      "parameters": {
+        "errorMessage": "=TIMEOUT: voiceover job {{ $json.structuredContent.job.id }} still {{ $json.structuredContent.job.status }} after 240 polls"
+      }
+    },
+    {
+      "id": "36ba6dac-ebd8-4ac1-95c4-3eb636cc4cd1",
       "name": "Render video",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -538,7 +673,7 @@
       }
     },
     {
-      "id": "e5ff1ae9-540f-4a51-a6b7-b3eaa57e1099",
+      "id": "c85d2534-2828-42cc-a88c-5568e3f4f641",
       "name": "Poll render",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -569,7 +704,7 @@
       }
     },
     {
-      "id": "faeeb9cb-105e-4736-9487-867b45458319",
+      "id": "cfb35b14-fc95-4f5d-b7e4-9de504d5b395",
       "name": "render finished?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -587,7 +722,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "377ef493-4dae-45b0-95c1-5e7cf25310fa",
+              "id": "e0591b4e-2e04-48c6-a92d-6983cd0e4985",
               "leftValue": "={{ $json.structuredContent.job.nextPollSeconds }}",
               "rightValue": "",
               "operator": {
@@ -602,7 +737,7 @@
       }
     },
     {
-      "id": "26379c71-1a9c-417f-8df4-62a5333b4bcc",
+      "id": "9e5b0790-3939-48d3-8187-d6b3a7b1ce34",
       "name": "Wait (render)",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
@@ -614,10 +749,10 @@
         "amount": "={{ $json.structuredContent.job.nextPollSeconds }}",
         "unit": "seconds"
       },
-      "webhookId": "1a7cc48b-9c9a-4b34-a8f8-904b95a5ea10"
+      "webhookId": "050159d7-828b-47bf-993b-d149b11e0871"
     },
     {
-      "id": "8c43e203-a882-4b81-8cd9-b8b347c9b085",
+      "id": "a99b63df-d1e1-4485-9aa9-9ec6a2935de8",
       "name": "render succeeded?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
@@ -635,7 +770,7 @@
           "combinator": "and",
           "conditions": [
             {
-              "id": "41933e74-23dd-48c6-9757-537415500f61",
+              "id": "ea18fdde-b644-43d5-b098-c6a89f4d4d34",
               "leftValue": "={{ $json.structuredContent.job.status }}",
               "rightValue": "succeeded",
               "operator": {
@@ -649,7 +784,7 @@
       }
     },
     {
-      "id": "68337a2b-d4b2-4fce-89bf-4f4742583bd1",
+      "id": "407b7a36-58dc-48cf-ad0e-8feefb381e83",
       "name": "render failed",
       "type": "n8n-nodes-base.stopAndError",
       "typeVersion": 1,
@@ -662,7 +797,52 @@
       }
     },
     {
-      "id": "256b2026-3b1e-4a0c-b526-fc7f7efa0796",
+      "id": "5680e5a5-c25f-4d44-be00-300e449e1cdf",
+      "name": "render timed out?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "bdba8b6e-3a9b-4730-bc56-e5e823c06929",
+              "leftValue": "={{ $runIndex }}",
+              "rightValue": 240,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4f26ac58-9ff0-4f8e-91a0-8bb77650fab7",
+      "name": "render gave up",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        3520,
+        400
+      ],
+      "parameters": {
+        "errorMessage": "=TIMEOUT: render job {{ $json.structuredContent.job.id }} still {{ $json.structuredContent.job.status }} after 240 polls"
+      }
+    },
+    {
+      "id": "c2be3036-0967-46f1-86f2-d7d885642cea",
       "name": "Get download URL",
       "type": "@n8n/n8n-nodes-langchain.mcpClient",
       "typeVersion": 1.1,
@@ -738,6 +918,24 @@
         ],
         [
           {
+            "node": "download timed out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download timed out?": {
+      "main": [
+        [
+          {
+            "node": "download gave up",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Wait (download)",
             "type": "main",
             "index": 0
@@ -801,6 +999,24 @@
         [
           {
             "node": "analysis succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "analysis timed out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analysis timed out?": {
+      "main": [
+        [
+          {
+            "node": "analysis gave up",
             "type": "main",
             "index": 0
           }
@@ -876,6 +1092,24 @@
         ],
         [
           {
+            "node": "voiceover timed out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "voiceover timed out?": {
+      "main": [
+        [
+          {
+            "node": "voiceover gave up",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
             "node": "Wait (voiceover)",
             "type": "main",
             "index": 0
@@ -939,6 +1173,24 @@
         [
           {
             "node": "render succeeded?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "render timed out?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "render timed out?": {
+      "main": [
+        [
+          {
+            "node": "render gave up",
             "type": "main",
             "index": 0
           }
