@@ -11,7 +11,7 @@ cp ../../.env.example .env   # then paste your sv_live_ key
 
 | Command                                | What it does                                              | Cost                   |
 | -------------------------------------- | --------------------------------------------------------- | ---------------------- |
-| `npm run quickstart`                   | Connects, lists the 18 tools, prints plan and credits     | Free                   |
+| `npm run quickstart`                   | Connects, lists the tools, prints plan and credits         | Free                   |
 | `npm run narrate -- <video-url> [lang]` | Download → script → voiceover → render → download link    | ~5 credits/video-min + ~30/speech-min |
 
 ```text

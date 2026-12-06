@@ -20,12 +20,13 @@ Only the changed line is spoken again; unchanged lines come from the cache for f
 
 ## Localise into five languages
 
-> Narrate https://example.com/product-demo.mp4 in English. Then make German, French, Spanish, Italian
-> and Japanese versions of the same video: new project per language from the same URL, translate the
-> English script yourself, keep each segment's start and end, and use a native voice. Show me the
-> total cost first.
+> Narrate https://example.com/product-demo.mp4 in English. Then localise it into German, French,
+> Spanish, Italian and Japanese and voice every version. Show me the total cost first, and let me
+> read the translated scripts before you spend credits on the voiceovers.
 
-Analysis is paid once; each language costs only its voiceover.
+Uses `localize_project`: one copy per language with the same timings, the script translated to fit
+each segment and the language's default voice. Analysis is paid once; each language costs 2 credits
+per video minute plus its voiceover.
 
 ## Set the mood
 

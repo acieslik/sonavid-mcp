@@ -11,7 +11,7 @@ uv run quickstart.py
 
 | Command                                  | What it does                                            | Cost                   |
 | ---------------------------------------- | ------------------------------------------------------- | ---------------------- |
-| `uv run quickstart.py`                   | Connects, lists the 18 tools, prints plan and credits   | Free                   |
+| `uv run quickstart.py`                   | Connects, lists the tools, prints plan and credits       | Free                   |
 | `uv run narrate.py <video-url> [lang]`   | Download → script → voiceover → render → download link  | ~5 credits/video-min + ~30/speech-min |
 
 Without uv: `pip install "mcp>=2.3"` in a 3.10+ virtualenv, then `python quickstart.py`.

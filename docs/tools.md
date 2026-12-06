@@ -1,6 +1,6 @@
 # Tools reference
 
-All 18 tools and 2 resources of `https://sonavid.com/mcp`, generated
+All 19 tools and 2 resources of `https://sonavid.com/mcp`, generated
 from the live server's `tools/list` by
 [`examples/typescript/src/tools-reference.ts`](../examples/typescript/src/tools-reference.ts).
 Prose guide: [sonavid.com/docs/mcp](https://sonavid.com/docs/mcp).
@@ -8,7 +8,7 @@ Prose guide: [sonavid.com/docs/mcp](https://sonavid.com/docs/mcp).
 - **Catalogues** — [`list_voices`](#list_voices), [`list_languages`](#list_languages), [`list_music_themes`](#list_music_themes), [`get_account`](#get_account)
 - **Projects** — [`create_project`](#create_project), [`list_projects`](#list_projects), [`get_project`](#get_project), [`delete_project`](#delete_project)
 - **Script and configuration** — [`get_script`](#get_script), [`update_script`](#update_script), [`configure_audio`](#configure_audio), [`estimate_cost`](#estimate_cost)
-- **Pipeline** — [`analyze_video`](#analyze_video), [`generate_voiceover`](#generate_voiceover), [`render_video`](#render_video)
+- **Pipeline** — [`analyze_video`](#analyze_video), [`localize_project`](#localize_project), [`generate_voiceover`](#generate_voiceover), [`render_video`](#render_video)
 - **Jobs and output** — [`get_job`](#get_job), [`cancel_job`](#cancel_job), [`get_download_url`](#get_download_url)
 
 ## Catalogues
@@ -121,6 +121,7 @@ Replace the whole narration script. Send every segment you want to keep — anyt
 | `segments[].end` | number (≥ 0) | yes | Second where it ends; must be after `start`. |
 | `segments[].text` | string | yes | What the narrator says. |
 | `segments[].delivery_style` | string |  | How this line is delivered, e.g. `excited and upbeat`. Overrides the project's `ttsStyle`; omit to inherit it. |
+| `segments[].source_text` | string |  | In a localised copy, the original line this one was translated from. Never spoken; send it back to keep it. |
 
 ### configure_audio
 
@@ -151,7 +152,8 @@ What an operation would cost in credits, without spending anything. Uses the sam
 | Parameter | Type | Required | Description |
 | --- | --- | --- | --- |
 | `projectId` | string | yes | The project id returned by create_project. |
-| `operation` | `"analyze"` \| `"audio"` \| `"render"` | yes | `analyze` (5 credits per minute of video), `audio` (about 30 per minute of speech), or `render` (always free). |
+| `operation` | `"analyze"` \| `"audio"` \| `"render"` \| `"localize"` | yes | `analyze` (5 credits per minute of video), `audio` (about 30 per minute of speech), `render` (always free) or `localize` (2 per minute of video per language). |
+| `languages` | string[] |  | For `localize`: the target languages. |
 
 ## Pipeline
 
@@ -170,6 +172,17 @@ Watch the project's video and write a narration script for it. ASYNCHRONOUS: ret
 | `promptTemplate` | string |  | Extra instructions for the script writer, e.g. the product name or words to avoid. |
 | `contentType` | string |  | What the footage is, which steers how the script is segmented and what it focuses on: one of `saas-demo`, `product-physical`, `wildlife-nature`, `sports`, `social-media`, `tutorial-screencast`, `talk-event`, `travel-tour`, `gameplay`, `cooking-howto`, `interview`, `generic`. |
 | `style` | string |  | Tone of the written script, e.g. `playful`. How the voice delivers it is the project's `ttsStyle`. |
+
+### localize_project
+
+**Localise into other languages**
+
+Make a copy of a project with a script in each target language: same video, same segment timings, the script translated to fit each segment, the language's default voice and the project's music settings. ASYNCHRONOUS: returns one new projectId and jobId per language; translation usually takes seconds. Poll get_job after `nextPollSeconds`, and do not call localize_project again for the same languages while those jobs run. Then read get_script of each new project and check the meaning of every line before generate_voiceover. COSTS 2 credits per minute of video per language (voicing is charged separately). Several languages at once need Pro or Studio, up to the plan's queue room. If any requested language already has a version, nothing is started and the error names that project.
+
+| Parameter | Type | Required | Description |
+| --- | --- | --- | --- |
+| `projectId` | string | yes | The project id returned by create_project. |
+| `languages` | string[] | yes | Target languages. Several at once need Pro or Studio. |
 
 ### generate_voiceover
 

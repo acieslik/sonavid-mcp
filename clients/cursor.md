@@ -23,7 +23,7 @@ Hosted Cloud Agents don't read `~/.cursor/mcp.json` — add the server for them 
 
 ## Check it works
 
-Open **Customize → MCP**: `sonavid` should show 18 tools. Then ask the agent:
+Open **Customize → MCP**: `sonavid` should list its tools. Then ask the agent:
 
 > What's my SonaVid credit balance?
 

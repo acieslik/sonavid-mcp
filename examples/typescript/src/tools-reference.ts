@@ -14,7 +14,7 @@ const GROUPS: [string, string, string[]][] = [
   [
     "Pipeline",
     "Asynchronous: each returns a job to poll with `get_job`.",
-    ["analyze_video", "generate_voiceover", "render_video"],
+    ["analyze_video", "localize_project", "generate_voiceover", "render_video"],
   ],
   ["Jobs and output", "", ["get_job", "cancel_job", "get_download_url"]],
 ];

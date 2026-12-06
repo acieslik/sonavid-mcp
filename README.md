@@ -90,7 +90,7 @@ Anything else that speaks Streamable HTTP works with the URL and the bearer head
 
 ## Tools
 
-Eighteen, in pipeline order. Full parameters: [docs/tools.md](docs/tools.md).
+Nineteen, in pipeline order. Full parameters: [docs/tools.md](docs/tools.md).
 
 | Stage                    | Tools                                                                                   | Cost                      |
 | ------------------------ | --------------------------------------------------------------------------------------- | ------------------------- |
@@ -98,6 +98,7 @@ Eighteen, in pipeline order. Full parameters: [docs/tools.md](docs/tools.md).
 | Projects                 | `create_project` `list_projects` `get_project` `delete_project`                         | Free                      |
 | Script and configuration | `get_script` `update_script` `configure_audio` `estimate_cost`                          | Free                      |
 | Analyze                  | `analyze_video`                                                                         | 5 credits / video-minute  |
+| Localise                 | `localize_project` — copies a project into other languages, script translated to fit   | 2 credits / video-minute / language |
 | Voiceover                | `generate_voiceover`                                                                    | ~30 credits / speech-minute; unchanged lines are free |
 | Render                   | `render_video`                                                                          | Free                      |
 | Jobs and output          | `get_job` `cancel_job` `get_download_url`                                               | Free                      |
