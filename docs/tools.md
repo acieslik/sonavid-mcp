@@ -109,7 +109,7 @@ The narration script: one segment per spoken passage, each with a start and end 
 
 ### update_script
 
-**Update script** · idempotent
+**Update script** · **destructive** · idempotent
 
 Replace the whole narration script. Send every segment you want to keep — anything omitted is deleted. Free, and it changes nothing that has already been spoken: run generate_voiceover afterwards to hear the edit. Do this BEFORE paying for the voiceover, not after.
 
@@ -161,7 +161,7 @@ Asynchronous: each returns a job to poll with `get_job`.
 
 ### analyze_video
 
-**Analyze video**
+**Analyze video** · **destructive**
 
 Watch the project's video and write a narration script for it. ASYNCHRONOUS: returns a jobId immediately; a 10-minute video usually takes 1–3 minutes. Poll get_job after the `nextPollSeconds` in the response — not sooner — and do not call analyze_video again for this project while a job is queued or running; a second call would charge again and overwrite the script. COSTS 5 credits per minute of video. When the job succeeds, read the result with get_script.
 
