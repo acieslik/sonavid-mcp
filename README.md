@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="server.json"><img alt="MCP Registry" src="https://img.shields.io/badge/MCP_Registry-com.sonavid%2Fmcp-5b5ee8"></a>
+  <a href="https://mcpservers.org/servers/acieslik/sonavid-mcp"><img alt="Listed on mcpservers.org" src="https://mcpservers.org/badge.svg"></a>
   <a href="https://sonavid.com/docs/mcp"><img alt="Docs" src="https://img.shields.io/badge/docs-sonavid.com-0077c8"></a>
   <a href="https://github.com/acieslik/sonavid-mcp/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/acieslik/sonavid-mcp/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-94a3b8"></a>
