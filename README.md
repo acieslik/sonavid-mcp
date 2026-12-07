@@ -108,8 +108,9 @@ Plus two pinnable resources: `sonavid://voices` and `sonavid://music-themes`.
 **Built for agents:** every result carries the remaining credit balance; long jobs return a
 `jobId` with the `nextPollSeconds` to wait; starting a job that is already running returns the
 existing one (`alreadyRunning: true`) and charges nothing; errors start with a code the model can
-act on (`INSUFFICIENT_CREDITS: … Do NOT retry`); `delete_project` is annotated destructive so
-clients ask first.
+act on (`INSUFFICIENT_CREDITS: … Do NOT retry`); every tool carries a read-only or destructive
+hint, and the three that remove or overwrite work (`delete_project`, `update_script`,
+`analyze_video`) are marked destructive so clients ask first.
 
 ## Examples
 
